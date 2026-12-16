@@ -1,0 +1,4 @@
+/env-drift
+/env-drift.exe
+coverage.out
+*.coverprofile
