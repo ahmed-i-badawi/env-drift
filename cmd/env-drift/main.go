@@ -27,6 +27,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	k8sManifest := fs.String("k8s-manifest", "", "path to Kubernetes ConfigMap/Secret YAML manifest")
 	format := fs.String("format", "text", "output format: text, json, or github")
 	strict := fs.Bool("strict", false, "treat undocumented extra keys as drift")
+	allowEmpty := fs.String("allow-empty", "", "comma-separated key names allowed to have empty values")
 	showVersion := fs.Bool("version", false, "print version and exit")
 
 	fs.Usage = func() {
@@ -102,6 +103,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		TargetPath:  effectivePath,
 		Mode:        mode,
 		Strict:      *strict,
+		AllowEmpty:  drift.ParseAllowEmpty(*allowEmpty),
 	})
 
 	if err := output.Write(stdout, report, *format); err != nil {

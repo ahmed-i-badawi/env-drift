@@ -81,4 +81,15 @@ data:
 			t.Fatalf("got exit %d, want 2", code)
 		}
 	})
+
+	t.Run("allow-empty skips flagged empty key", func(t *testing.T) {
+		var out, errBuf bytes.Buffer
+		code := run([]string{"--example", ex, "--target", driftEnv, "--allow-empty", "DATABASE_URL"}, &out, &errBuf)
+		if code != 0 {
+			t.Fatalf("got exit %d, out=%s stderr=%s", code, out.String(), errBuf.String())
+		}
+		if !strings.Contains(out.String(), "no failing drift") {
+			t.Fatalf("unexpected output: %s", out.String())
+		}
+	})
 }

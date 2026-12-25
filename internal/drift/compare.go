@@ -1,6 +1,8 @@
 package drift
 
 import (
+	"strings"
+
 	"github.com/ahmed-i-badawi/env-drift/internal/envfile"
 	"github.com/ahmed-i-badawi/env-drift/internal/k8s"
 )
@@ -48,6 +50,28 @@ type Options struct {
 	TargetPath  string
 	Mode        string
 	Strict      bool
+	AllowEmpty  []string
+}
+
+// ParseAllowEmpty splits a comma-separated list of key names into unique trimmed entries.
+func ParseAllowEmpty(raw string) []string {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	var keys []string
+	seen := make(map[string]struct{})
+	for _, part := range strings.Split(raw, ",") {
+		k := strings.TrimSpace(part)
+		if k == "" {
+			continue
+		}
+		if _, ok := seen[k]; ok {
+			continue
+		}
+		seen[k] = struct{}{}
+		keys = append(keys, k)
+	}
+	return keys
 }
 
 // FromEnvEntries converts parsed dotenv entries into TargetEntry values.
@@ -89,6 +113,13 @@ func Compare(example []envfile.Entry, target []TargetEntry, opts Options) Report
 		exampleByKey[e.Key] = e
 	}
 
+	allowEmpty := make(map[string]struct{}, len(opts.AllowEmpty))
+	for _, k := range opts.AllowEmpty {
+		if trimmed := strings.TrimSpace(k); trimmed != "" {
+			allowEmpty[trimmed] = struct{}{}
+		}
+	}
+
 	missing := make([]Item, 0)
 	empty := make([]Item, 0)
 	extra := make([]Item, 0)
@@ -105,6 +136,9 @@ func Compare(example []envfile.Entry, target []TargetEntry, opts Options) Report
 			continue
 		}
 		if t.Value == "" && !ex.Optional {
+			if _, allowed := allowEmpty[ex.Key]; allowed {
+				continue
+			}
 			empty = append(empty, Item{
 				Key:         ex.Key,
 				ExampleLine: ex.Line,
