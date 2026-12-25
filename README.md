@@ -21,7 +21,7 @@ Summary: 1 missing, 1 empty, 1 extra (drift detected)
 ## Checks
 
 - Missing keys: keys present in `--example` that are missing from `--target` or `--k8s-manifest` (skipped when marked `# optional`).
-- Empty required values: keys present in the target with an empty value (`KEY=`, `""`, `null`, or `~`) unless marked `# optional` in `--example`.
+- Empty required values: keys present in the target with an empty value (`KEY=`, `""`, `null`, or `~`) unless marked `# optional` in `--example` or listed in `--allow-empty`.
 - Undocumented extra keys: keys present in the target that do not exist in `--example`. Reported as warnings by default, or failing errors when `--strict` is set.
 
 Mark optional keys in `.env.example` with `# optional` either on the line above or inline:
@@ -57,7 +57,14 @@ sudo install -m 0755 env-drift /usr/local/bin/env-drift
 | `--k8s-manifest` | `""` | Path to a Kubernetes `ConfigMap`/`Secret` YAML manifest |
 | `--format` | `text` | Output format: `text`, `json`, or `github` |
 | `--strict` | `false` | Exit 1 when undocumented extra keys exist |
+| `--allow-empty` | `""` | Comma-separated key names allowed to have empty values |
 | `--version` | `false` | Print version and exit |
+
+Allow specific keys to remain empty without editing `.env.example`:
+
+```sh
+env-drift --example .env.example --target .env --allow-empty=DEBUG_TOKEN,OPTIONAL_WEBHOOK
+```
 
 ## Kubernetes manifests
 
